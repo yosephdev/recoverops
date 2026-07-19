@@ -34,6 +34,8 @@ final authority with the incident commander.
 
 ## Architecture
 
+![RecoverOps architecture](docs/architecture.svg)
+
 ```mermaid
 flowchart LR
     U["On-call engineer<br/>ambiguous alert"] --> API["FastAPI on<br/>Alibaba Cloud"]

@@ -1,0 +1,43 @@
+flowchart LR
+    User["On-call engineer<br/>ambiguous alert"] --> API["FastAPI dashboard<br/>Alibaba Cloud"]
+
+    subgraph Intelligence["Qwen Cloud · intelligence boundary"]
+        Agent["Qwen 3.7 Plus<br/>bounded tool loop"]
+        Catalog["Service catalog"]
+        Metrics["Managed Prometheus"]
+        Logs["Simple Log Service"]
+        Deploys["ACK deployments"]
+        Runbook["Versioned runbooks"]
+        Agent --> Catalog
+        Agent --> Metrics
+        Agent --> Logs
+        Agent --> Deploys
+        Agent --> Runbook
+        Catalog --> Agent
+        Metrics --> Agent
+        Logs --> Agent
+        Deploys --> Agent
+        Runbook --> Agent
+    end
+
+    API --> Agent
+    Agent --> Policy["Deterministic policy engine<br/>deny rules + risk score"]
+    Policy --> Approval{"Human approval<br/>one-time token"}
+    Approval -->|Approve| Canary["10% canary executor"]
+    Approval -->|Reject| Audit[("Immutable audit trail")]
+    Canary --> Verify{"SLO post-conditions"}
+    Verify -->|Pass| Resolve["Safe rollout<br/>resolved"]
+    Verify -->|Fail| Rollback["Automatic rollback"]
+    Policy --> Audit
+    Approval --> Audit
+    Canary --> Audit
+    Verify --> Audit
+
+    classDef human fill:#15221e,stroke:#76f5bd,color:#edf7f3;
+    classDef qwen fill:#172038,stroke:#83bfff,color:#edf7f3;
+    classDef safety fill:#2b2213,stroke:#ffc96b,color:#edf7f3;
+    classDef success fill:#10291f,stroke:#76f5bd,color:#edf7f3;
+    class User human;
+    class Agent,Catalog,Metrics,Logs,Deploys,Runbook qwen;
+    class Policy,Approval,Canary,Verify,Rollback safety;
+    class Resolve success;
